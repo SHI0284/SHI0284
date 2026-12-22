@@ -1,0 +1,35 @@
+name: Contribution constellation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 18 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/contribution-sky.yml'
+      - 'scripts/contribution_sky.py'
+permissions:
+  contents: write
+concurrency:
+  group: contribution-sky
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Render contribution sky
+        env:
+          GITHUB_USER: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/contribution_sky.py
+      - name: Publish refreshed images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/orbital-telemetry-dark.svg assets/orbital-telemetry-light.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh contribution constellation"
+            git push
+          fi
