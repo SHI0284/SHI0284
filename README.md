@@ -1,10 +1,10 @@
 <p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/space-signal.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/space-signal-light.svg" />
-  <img src="assets/space-signal.svg" width="100%" alt="Space to ground — satellite and ground station illustration on a transparent background" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/mission-control-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/mission-control-light.svg" />
+  <img src="assets/mission-control-dark.svg" width="100%" alt="Hyein Seo — Space to Ground, satellite and ground station mission control illustration" />
 </picture></p>
 
-## About Me
+## Mission Profile
 
 Hi, I'm **Hyein Seo**, a **Software Convergence** undergraduate at **Kyung Hee University** (enrolled in **2024**).
 
@@ -14,7 +14,7 @@ I'm also exploring **AI and computer vision**, with an interest in how these tec
 
 <p><a href="mailto:gpdls0411@khu.ac.kr"><img src="assets/contact-email.svg" width="224" height="38" alt="Email: gpdls0411@khu.ac.kr" /></a></p>
 
-## Interests
+## Research Interests
 
 <p><img src="assets/interest-ground.svg" height="28" alt="Ground Station Software" /></p>
 
@@ -30,7 +30,7 @@ Image recognition and learning-based models for practical, data-driven applicati
 
 <p><img src="assets/orbit-divider.svg" width="100%" alt="" /></p>
 
-## Tech Stack
+## Technology Stack
 
 ### Languages
 
@@ -62,9 +62,27 @@ Image recognition and learning-based models for practical, data-driven applicati
   <img src="assets/tech-figma.svg" height="26" alt="Figma" />
 </p>
 
-## GitHub Activity
+## Selected Missions
+
+| Project | Focus |
+| --- | --- |
+| [GCS NURA 2026](https://github.com/SHI0284/GCS_NURA2026) | Ground station software |
+| [TUSI Parachute Control](https://github.com/SHI0284/TUSI_Parachute_Control) | Rocket recovery and control |
+| [SPACE312 Flight Dynamics](https://github.com/SHI0284/space312-final-project) | Orbital mechanics and mission analysis |
+
+## Contribution Constellation
+
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/orbital-telemetry-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/orbital-telemetry-light.svg" />
+  <img src="assets/orbital-telemetry-dark.svg" width="100%" alt="GitHub contributions illustrated as stars with a satellite pass" />
+</picture></p>
+
+### Contribution Calendar
 
 <p><a href="https://github.com/SHI0284?tab=overview"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://ghchart.xqsit94.in/dark:5A5B89/SHI0284" />
   <img src="https://ghchart.xqsit94.in/light:3B3D65/SHI0284" width="100%" alt="GitHub contribution calendar" />
 </picture></a></p>
+
+<sub>Orbital artwork is illustrative. Constellation data refreshes daily via GitHub Actions. Concept inspired by <a href="https://github.com/valerie-ekeigwe/contribution-sky">contribution-sky</a>; with ambient animation inspiration from <a href="https://github.com/42si/contribution-gallery">contribution-gallery</a>. Independently implemented for this profile.</sub>
