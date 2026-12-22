@@ -1,4 +1,4 @@
-"""Render a themed contribution sky from GitHub's contribution calendar."""
+"""Render a cinematic night sky from the GitHub contribution calendar."""
 import argparse
 import datetime as dt
 import html
@@ -10,14 +10,8 @@ import random
 import urllib.request
 import xml.etree.ElementTree as ET
 
-PALETTES = {
-    "dark": ("#0D1426", "#171F36", "#E3E9FA", "#9DAAC9", "#ADB4F1", "#54618C"),
-    "light": ("#F2F4FA", "#E2E7F4", "#273151", "#576481", "#5A5B89", "#A5AFD1"),
-}
-
 def get_calendar(username, token):
-    query = """
-    query($login: String!) {
+    query = """query($login: String!) {
       user(login: $login) {
         contributionsCollection {
           contributionCalendar {
@@ -28,106 +22,104 @@ def get_calendar(username, token):
       }
     }"""
     req = urllib.request.Request("https://api.github.com/graphql",
-        data=json.dumps({"query": query, "variables": {"login": username}}).encode(),
-        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json",
-                 "User-Agent": "contribution-sky"})
+        data=json.dumps({"query":query,"variables":{"login":username}}).encode(),
+        headers={"Authorization":"Bearer "+token,"Content-Type":"application/json",
+                 "User-Agent":"contribution-sky"})
     with urllib.request.urlopen(req, timeout=30) as response:
-        result = json.load(response)
+        result=json.load(response)
     if result.get("errors"):
         raise RuntimeError("GitHub GraphQL calendar query failed")
     return result["data"]["user"]["contributionsCollection"]["contributionCalendar"]
 
 def render(calendar, mode):
-    bg, panel, ink, muted, accent, line = PALETTES[mode]
-    weeks = calendar["weeks"] if calendar else []
-    days = [d for w in weeks for d in w["contributionDays"]]
-    total = sum(d["contributionCount"] for d in days)
-    active = sum(d["contributionCount"] > 0 for d in days)
-    most = max((d["contributionCount"] for d in days), default=1) or 1
-    rng = random.Random(284)
-    stars = []
-    date_start = dt.date.fromisoformat(days[0]["date"]) if days else None
-    date_end = dt.date.fromisoformat(days[-1]["date"]) if days else None
-    for idx, day in enumerate(days):
-        count = day["contributionCount"]
-        date = dt.date.fromisoformat(day["date"])
-        offset = (date-date_start).days
-        # Horizontal position is chronological. Vertical jitter is decorative.
-        x = 45 + 870 * offset / max(1, (date_end-date_start).days)
-        y = 112 + (offset % 7)*22 + rng.uniform(-10,10)
-        if count:
-            radius = 1.6 + 4.8 * math.sqrt(count/most)
-            stars.append((x,y,radius,count,date.isoformat()))
-    parts = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
-    <title id="title">Contribution constellation</title>
-    <desc id="desc">{'GitHub contributions as a night sky. Each star is an active contribution day, and brighter larger stars indicate more activity.' if calendar else 'A contribution constellation awaiting first synchronization.'} Satellite motion is illustrative.</desc>
-    <defs>
-      <radialGradient id="sky"><stop stop-color="{panel}"/><stop offset="1" stop-color="{bg}"/></radialGradient>
-      <radialGradient id="halo"><stop stop-color="{accent}" stop-opacity=".32"/><stop offset="1" stop-color="{accent}" stop-opacity="0"/></radialGradient>
-      <style>@media(prefers-reduced-motion:reduce) {{ .moving {{ display:none }} }}</style>
-    </defs>
-    <rect x="1" y="1" width="958" height="348" rx="18" fill="url(#sky)" stroke="{line}"/>
-    <g font-family="Verdana,Arial,sans-serif"><text x="27" y="39" fill="{ink}" font-size="23" font-weight="700">Contribution constellation</text>
-    <text x="28" y="60" fill="{muted}" font-size="12">Every active day is a star. Star size reflects contributions.</text>
-    <text x="933" y="38" text-anchor="end" fill="{accent}" font-size="15" font-weight="700">{f'{total:,} contributions' if calendar else 'Awaiting sync'}</text>
-    <text x="933" y="60" text-anchor="end" fill="{muted}" font-size="12">{f'{active} active days' if calendar else 'GitHub Actions will populate this sky'}</text></g>
-    <g class="moving" fill="none" opacity=".22">
-      <path d="M30 117 C162 34 277 189 399 111 S671 32 933 143" stroke="{accent}" stroke-width="30" stroke-opacity=".20">
-        <animate attributeName="d" dur="14s" repeatCount="indefinite" values="M30 117 C162 34 277 189 399 111 S671 32 933 143;M30 152 C162 199 277 65 399 142 S671 198 933 115;M30 117 C162 34 277 189 399 111 S671 32 933 143"/>
-      </path>
-      <path d="M30 117 C162 34 277 189 399 111 S671 32 933 143" stroke="{accent}" stroke-width="3" stroke-opacity=".65">
-        <animate attributeName="d" dur="14s" repeatCount="indefinite" values="M30 117 C162 34 277 189 399 111 S671 32 933 143;M30 152 C162 199 277 65 399 142 S671 198 933 115;M30 117 C162 34 277 189 399 111 S671 32 933 143"/>
-      </path>
-      <animate attributeName="opacity" values=".16;.38;.16" dur="14s" repeatCount="indefinite"/>
-    </g>
-    <path d="M28 76H932M28 292H932" fill="none" stroke="{line}" opacity=".65"/>
-    <path d="M28 264 Q395 35 932 129" fill="none" stroke="{accent}" stroke-dasharray="3 8" opacity=".34"/>
-    <path d="M28 178 Q400 300 932 95" fill="none" stroke="{line}" stroke-dasharray="2 9" opacity=".38"/>
-    ''']
-    if stars:
-        # Join nearby consecutive active days into subtle constellation segments.
-        for a,b in zip(stars, stars[1:]):
-            x,y,_,_,_=a
-            bx,by,_,_,_=b
-            if 0 < bx-x < 22 and abs(by-y)<57:
-                parts.append(f'<path d="M{x:.2f} {y:.2f} L{bx:.2f} {by:.2f}" stroke="{line}" stroke-width="0.8" opacity=".46" fill="none"/>')
-        for x,y,r,c,date in stars:
-            parts.append(f'<g><title>{html.escape(date)}: {c} contributions</title><circle cx="{x:.2f}" cy="{y:.2f}" r="{r*2.3:.2f}" fill="url(#halo)"/><circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{accent}" opacity=".95"/>')
-            if c >= most*0.6 and c>=3:
-                parts.append(f'<path d="M{x-r*1.7:.2f} {y:.2f}h{r*3.4:.2f}M{x:.2f} {y-r*1.7:.2f}v{r*3.4:.2f}" stroke="{accent}" stroke-width=".8" opacity=".75"/>')
-            parts.append('</g>')
-    else:
-        parts.append(f'<text x="480" y="190" text-anchor="middle" fill="{muted}" font-family="Verdana,Arial,sans-serif" font-size="14">{"No active days in this calendar" if calendar else "First data refresh pending"}</text>')
-    # Motion is a decorative spacecraft pass, not a live orbit or tracking claim.
+    # Both GitHub themes use the same intentional dark, cinematic sky.
+    days=[d for w in calendar["weeks"] for d in w["contributionDays"]] if calendar else []
+    total=sum(d["contributionCount"] for d in days)
+    active=sum(d["contributionCount"]>0 for d in days)
+    maximum=max((d["contributionCount"] for d in days),default=1) or 1
+    start=dt.date.fromisoformat(days[0]["date"]) if days else None
+    end=dt.date.fromisoformat(days[-1]["date"]) if days else None
+    stars=[]
+    for d in days:
+        count=d["contributionCount"]
+        if not count:
+            continue
+        date=dt.date.fromisoformat(d["date"])
+        rng=random.Random(date.toordinal())
+        offset=(date-start).days
+        x=45+870*offset/max(1,(end-start).days)
+        y=rng.uniform(91,218)
+        r=1.2+3.5*math.sqrt(count/maximum)
+        stars.append((x,y,r,count,date))
+    parts=[f'''<svg xmlns="http://www.w3.org/2000/svg" width="960" height="282" viewBox="0 0 960 282" role="img" aria-labelledby="title desc">
+<title id="title">A year among the stars</title>
+<desc id="desc">One luminous star represents one active day. Larger stars represent more GitHub contributions. Connections and spacecraft motion are illustrative.</desc>
+<defs>
+<clipPath id="frame"><rect width="960" height="282" rx="11"/></clipPath>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050710"/><stop offset=".55" stop-color="#080b19"/><stop offset="1" stop-color="#11162c"/></linearGradient>
+<radialGradient id="nebula"><stop stop-color="#7f78c6" stop-opacity=".23"/><stop offset=".45" stop-color="#55558b" stop-opacity=".12"/><stop offset="1" stop-color="#373b65" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#e3eaff" stop-opacity=".68"/><stop offset=".25" stop-color="#b4baff" stop-opacity=".26"/><stop offset="1" stop-color="#ac9df6" stop-opacity="0"/></radialGradient>
+<linearGradient id="orbit" x1="0" x2="1"><stop stop-color="#a8afd6" stop-opacity="0"/><stop offset=".5" stop-color="#a8afd6" stop-opacity=".30"/><stop offset="1" stop-color="#a8afd6" stop-opacity="0"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="10"/></filter>
+<style>@media(prefers-reduced-motion:reduce){{.moving{{display:none}}}}</style>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="960" height="282" fill="url(#sky)"/>
+<ellipse cx="520" cy="150" rx="435" ry="98" fill="url(#nebula)" transform="rotate(-14 520 150)" filter="url(#blur)"/>
+<ellipse cx="830" cy="184" rx="230" ry="110" fill="url(#nebula)" opacity=".37"/>
+<g font-family="Verdana,Arial,sans-serif">
+<text x="32" y="36" fill="#e7eaf8" font-size="21" font-weight="400" letter-spacing="-.6">A year among the stars</text>
+<text x="33" y="54" fill="#8290af" font-size="10.5" letter-spacing=".5">Each star is an active day.</text>
+<text x="927" y="35" text-anchor="end" fill="#d9defa" font-size="14">{f'{total:,} contributions' if calendar else 'Awaiting sync'}</text>
+<text x="927" y="54" text-anchor="end" fill="#8290af" font-size="10.5">{f'{active} active days' if calendar else 'First data refresh pending'}</text></g>
+<path d="M-35 239 Q465 -10 995 156" fill="none" stroke="url(#orbit)" stroke-width=".8"/>
+<path d="M-55 185 Q465 330 1010 68" stroke="url(#orbit)" fill="none" stroke-width=".7" stroke-dasharray="1 7"/>
+''']
+    # Constellation edges: link close points, avoiding an artificial time-series grid.
+    for idx,(x,y,r,c,date) in enumerate(stars):
+        nearby=[]
+        for bx,by,br,bc,bdate in stars[idx+1:idx+7]:
+            dist=math.hypot(bx-x,by-y)
+            if (bdate-date).days<=19 and dist<63:
+                nearby.append((dist,bx,by))
+        if nearby:
+            dist,bx,by=min(nearby)
+            parts.append(f'<path d="M{x:.2f} {y:.2f}L{bx:.2f} {by:.2f}" fill="none" stroke="#a7b3df" stroke-width=".65" opacity=".22"/>')
+    for x,y,r,count,date in stars:
+        color="#e7efff" if count>=maximum*.35 else ("#b8c3ef" if count>=3 else "#9da8d9")
+        parts.append(f'<g><title>{html.escape(date.isoformat())}: {count} contributions</title><circle cx="{x:.2f}" cy="{y:.2f}" r="{r*3.6:.2f}" fill="url(#glow)"/><circle cx="{x:.2f}" cy="{y:.2f}" r="{r*.82:.2f}" fill="{color}"/>')
+        if count>=maximum*.48 and count>=3:
+            parts.append(f'<path d="M{x-r*2.4:.2f} {y:.2f}h{r*4.8:.2f}M{x:.2f} {y-r*2.4:.2f}v{r*4.8:.2f}" stroke="#dde7ff" stroke-width=".7" opacity=".6"/><circle cx="{x:.2f}" cy="{y:.2f}" r="{r*.36:.2f}" fill="#fff"/>')
+        parts.append('</g>')
+    if not stars:
+        parts.append(f'<text x="480" y="145" text-anchor="middle" fill="#929fbf" font-family="Verdana,Arial,sans-serif" font-size="13">{"No active days in this period" if calendar else "The constellation will appear after the first sync"}</text>')
     parts.append(f'''<g class="moving">
-      <animateMotion path="M28 264 Q395 35 932 129" dur="16s" repeatCount="indefinite" rotate="auto"/>
-      <g stroke="{accent}" stroke-width="1.2" fill="none">
-        <path d="M-3 12 L-38 73 Q0 91 38 73 Z" fill="{accent}" fill-opacity=".07" stroke-opacity=".23"/>
-        <rect x="-8" y="-5" width="16" height="10" rx="2" fill="{accent}"/>
-        <rect x="-30" y="-6" width="19" height="12" rx="1" fill="{panel}"/>
-        <rect x="11" y="-6" width="19" height="12" rx="1" fill="{panel}"/>
-        <path d="M-24-6v12m7-12v12m34-12v12m7-12v12M-30 0h19m22 0h19M-11 0h3m16 0h3"/>
-      </g></g>
-    <g font-family="monospace" font-size="12" fill="{muted}">
-    <text x="28" y="315">{date_start.isoformat() if date_start else 'GITHUB CONTRIBUTION DATA'}</text>
-    <text x="932" y="315" text-anchor="end">{date_end.isoformat() if date_end else 'AWAITING FIRST SYNC'}</text>
-    <text x="28" y="334" font-size="10">Schematic spacecraft pass · one star per active day</text>
-    <text x="932" y="334" font-size="10" text-anchor="end">SHI0284 / DEVELOPMENT TELEMETRY</text></g>
-    </svg>''')
-    svg = "\n".join(parts)
+<animateMotion path="M-45 236 Q460 -10 1005 154" dur="23s" repeatCount="indefinite" rotate="auto"/>
+<path d="M-35 0H-5" stroke="#a8b6ef" stroke-width=".7" opacity=".5"/><circle r="9" fill="url(#glow)"/>
+<g fill="#b9c7eb" stroke="#d1d8ee" stroke-width=".65">
+<rect x="-3.5" y="-3" width="7" height="6" rx="1"/><rect x="-12.5" y="-3.5" width="7.5" height="7" rx=".6" fill="#394666"/><rect x="5" y="-3.5" width="7.5" height="7" rx=".6" fill="#394666"/>
+<path d="M-9-3.5v7M9-3.5v7M-5 0h1.5m7 0H5" fill="none"/>
+</g></g>
+<path d="M32 245H928" stroke="#7581a5" stroke-opacity=".18" stroke-width=".7"/>
+<g fill="#8793b1" font-family="Verdana,Arial,sans-serif" font-size="9.5" letter-spacing=".6">
+<text x="32" y="263">{start.strftime('%b %Y') if start else 'GITHUB ACTIVITY'}</text>
+<text x="480" y="263" text-anchor="middle">GITHUB ACTIVITY</text>
+<text x="928" y="263" text-anchor="end">{end.strftime('%b %Y') if end else 'AWAITING SYNC'}</text></g>
+</g></svg>''')
+    svg='\n'.join(parts)
     ET.fromstring(svg)
     return svg
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--placeholder", action="store_true")
-    parser.add_argument("--output", default="assets")
-    args = parser.parse_args()
-    calendar = None if args.placeholder else get_calendar(os.environ["GITHUB_USER"], os.environ["GITHUB_TOKEN"])
-    target = Path(args.output)
-    target.mkdir(parents=True, exist_ok=True)
-    for mode in PALETTES:
-        (target / f"orbital-telemetry-{mode}.svg").write_text(render(calendar, mode), encoding="utf-8")
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--placeholder",action="store_true")
+    parser.add_argument("--output",default="assets")
+    args=parser.parse_args()
+    calendar=None if args.placeholder else get_calendar(os.environ["GITHUB_USER"],os.environ["GITHUB_TOKEN"])
+    target=Path(args.output)
+    target.mkdir(parents=True,exist_ok=True)
+    for mode in ("dark","light"):
+        (target/f"orbital-telemetry-{mode}.svg").write_text(render(calendar,mode),encoding="utf-8")
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
