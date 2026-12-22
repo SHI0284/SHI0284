@@ -78,11 +78,4 @@ Image recognition and learning-based models for practical, data-driven applicati
   <img src="assets/orbital-telemetry-dark.svg" width="100%" alt="GitHub contributions illustrated as stars with a satellite pass" />
 </picture></p>
 
-### Contribution Calendar
-
-<p><a href="https://github.com/SHI0284?tab=overview"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://ghchart.xqsit94.in/dark:5A5B89/SHI0284" />
-  <img src="https://ghchart.xqsit94.in/light:3B3D65/SHI0284" width="100%" alt="GitHub contribution calendar" />
-</picture></a></p>
-
 <sub>Orbital artwork is illustrative. Constellation data refreshes daily via GitHub Actions. Concept inspired by <a href="https://github.com/valerie-ekeigwe/contribution-sky">contribution-sky</a>; with ambient animation inspiration from <a href="https://github.com/42si/contribution-gallery">contribution-gallery</a>. Independently implemented for this profile.</sub>
