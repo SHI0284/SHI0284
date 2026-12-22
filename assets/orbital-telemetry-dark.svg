@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" role="img" aria-labelledby="title desc">
+    <title id="title">Contribution constellation</title>
+    <desc id="desc">A contribution constellation awaiting first synchronization. Satellite motion is illustrative.</desc>
+    <defs>
+      <radialGradient id="sky"><stop stop-color="#171F36"/><stop offset="1" stop-color="#0D1426"/></radialGradient>
+      <radialGradient id="halo"><stop stop-color="#ADB4F1" stop-opacity=".32"/><stop offset="1" stop-color="#ADB4F1" stop-opacity="0"/></radialGradient>
+      <style>@media(prefers-reduced-motion:reduce) { .moving { display:none } }</style>
+    </defs>
+    <rect x="1" y="1" width="958" height="348" rx="18" fill="url(#sky)" stroke="#54618C"/>
+    <g font-family="Verdana,Arial,sans-serif"><text x="27" y="39" fill="#E3E9FA" font-size="23" font-weight="700">Contribution constellation</text>
+    <text x="28" y="60" fill="#9DAAC9" font-size="12">Every active day is a star. Star size reflects contributions.</text>
+    <text x="933" y="38" text-anchor="end" fill="#ADB4F1" font-size="15" font-weight="700">Awaiting sync</text>
+    <text x="933" y="60" text-anchor="end" fill="#9DAAC9" font-size="12">GitHub Actions will populate this sky</text></g>
+    <g class="moving" fill="none" opacity=".22">
+      <path d="M30 117 C162 34 277 189 399 111 S671 32 933 143" stroke="#ADB4F1" stroke-width="30" stroke-opacity=".20">
+        <animate attributeName="d" dur="14s" repeatCount="indefinite" values="M30 117 C162 34 277 189 399 111 S671 32 933 143;M30 152 C162 199 277 65 399 142 S671 198 933 115;M30 117 C162 34 277 189 399 111 S671 32 933 143"/>
+      </path>
+      <path d="M30 117 C162 34 277 189 399 111 S671 32 933 143" stroke="#ADB4F1" stroke-width="3" stroke-opacity=".65">
+        <animate attributeName="d" dur="14s" repeatCount="indefinite" values="M30 117 C162 34 277 189 399 111 S671 32 933 143;M30 152 C162 199 277 65 399 142 S671 198 933 115;M30 117 C162 34 277 189 399 111 S671 32 933 143"/>
+      </path>
+      <animate attributeName="opacity" values=".16;.38;.16" dur="14s" repeatCount="indefinite"/>
+    </g>
+    <path d="M28 76H932M28 292H932" fill="none" stroke="#54618C" opacity=".65"/>
+    <path d="M28 264 Q395 35 932 129" fill="none" stroke="#ADB4F1" stroke-dasharray="3 8" opacity=".34"/>
+    <path d="M28 178 Q400 300 932 95" fill="none" stroke="#54618C" stroke-dasharray="2 9" opacity=".38"/>
+    
+<text x="480" y="190" text-anchor="middle" fill="#9DAAC9" font-family="Verdana,Arial,sans-serif" font-size="14">First data refresh pending</text>
+<g class="moving">
+      <animateMotion path="M28 264 Q395 35 932 129" dur="16s" repeatCount="indefinite" rotate="auto"/>
+      <g stroke="#ADB4F1" stroke-width="1.2" fill="none">
+        <path d="M-3 12 L-38 73 Q0 91 38 73 Z" fill="#ADB4F1" fill-opacity=".07" stroke-opacity=".23"/>
+        <rect x="-8" y="-5" width="16" height="10" rx="2" fill="#ADB4F1"/>
+        <rect x="-30" y="-6" width="19" height="12" rx="1" fill="#171F36"/>
+        <rect x="11" y="-6" width="19" height="12" rx="1" fill="#171F36"/>
+        <path d="M-24-6v12m7-12v12m34-12v12m7-12v12M-30 0h19m22 0h19M-11 0h3m16 0h3"/>
+      </g></g>
+    <g font-family="monospace" font-size="12" fill="#9DAAC9">
+    <text x="28" y="315">GITHUB CONTRIBUTION DATA</text>
+    <text x="932" y="315" text-anchor="end">AWAITING FIRST SYNC</text>
+    <text x="28" y="334" font-size="10">Schematic spacecraft pass · one star per active day</text>
+    <text x="932" y="334" font-size="10" text-anchor="end">SHI0284 / DEVELOPMENT TELEMETRY</text></g>
+    </svg>
