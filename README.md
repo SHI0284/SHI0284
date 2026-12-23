@@ -1,9 +1,3 @@
-<p><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/mission-control-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/mission-control-light.svg" />
-  <img src="assets/mission-control-dark.svg" width="100%" alt="Hyein Seo — Space to Ground, satellite and ground station mission control illustration" />
-</picture></p>
-
 ## Mission Profile
 
 Hi, I'm **Hyein Seo**, a **Software Convergence** undergraduate at **Kyung Hee University** (enrolled in **2024**).
